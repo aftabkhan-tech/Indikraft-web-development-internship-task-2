@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Listing with Filters</title>
+  <style>
+    /* === Base Styles == */
+    body {
+      font-family: Arial, sans-serif;
+      background: #e6f3ff; /* Light sky blue background */
+      margin: 0;
+      padding: 0;
+    }
+
+    /* === Header Styles == */
+    header {
+      background: #0275d8; /* Sky blue tone for header */
+      padding: 15px 20px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    header h2 {
+      margin: 0;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 15px;
+      font-weight: bold;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    /* == Main Container == */
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    /* == Filters Section == */
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    input, select {
+      padding: 8px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #0275d8;
+    }
+    .range-label {
+      font-size: 14px;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    /* == Products Grid == */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .product-card {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .product-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .product-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .product-info {
+      padding: 15px;
+    }
+    .product-info h2 {
+      font-size: 18px;
+      margin: 0 0 10px;
+    }
+    .product-info p {
+      margin: 5px 0;
+      color: #555;
+    }
+    .price {
+      font-weight: bold;
+      color: #0275d8;
+    }
+    .btn {
+      display: block;
+      text-align: center;
+      background: #0275d8;
+      color: white;
+      padding: 10px;
+      margin-top: 10px;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+    .btn:hover {
+      background: #025aa5;
+    }
+
+    /* == Footer == */
+    footer {
+      background: #0275d8;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== HEADER SECTION ===== -->
+<header>
+  <h2>My Store</h2>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#">Login</a>
+    <a href="#">About</a>
+  </nav>
+</header>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="container">
+  <h1>Product Listing</h1>
+
+  <!-- == FILTERS === -->
+  <div class="filters">
+    <!-- Search Bar -->
+    <input type="text" id="search" placeholder="Search products...">
+
+    <!-- Category Filter -->
+    <select id="category">
+      <option value="All">All Categories</option>
+      <option value="Electronics">Electronics</option>
+      <option value="Fashion">Fashion</option>
+      <option value="Home Appliances">Home Appliances</option>
+      <option value="Beauty Product">Beauty Product</option>
+    </select>
+
+    <!-- Price Range Filter -->
+    <div>
+      <div class="range-label">Price Range: $<span id="min-price-label">0</span> - $<span id="max-price-label">3000</span></div>
+      <input type="range" id="min-price" min="0" max="3000" value="0">
+      <input type="range" id="max-price" min="0" max="3000" value="3000">
+    </div>
+
+    <!-- Sort Dropdown -->
+    <select id="sort">
+      <option value="none">Sort by</option>
+      <option value="low-high">Price: Low to High</option>
+      <option value="high-low">Price: High to Low</option>
+      <option value="newest">Newest First</option>
+    </select>
+  </div>
+
+  <!-- === PRODUCT LIST ===== -->
+  <div class="products" id="product-list"></div>
+</div>
+
+<!-- ==== FOOTER SECTION === -->
+<footer>
+  <p>&copy; 2025 My Store. All Rights Reserved.</p>
+</footer>
+
+<script>
+  // ===== SAMPLE PRODUCT DATA =====
+  const productsData = [
+    { id: 1, name: "Wireless Headphones", category: "Electronics", price: 99, date: "2025-08-01", img: "https://8mm.in/cdn/shop/files/px8_mclaren_edition_grey_001_720x807.webp?v=1688981589" },
+    { id: 2, name: "Running Shoes", category: "Fashion", price: 59, date: "2025-08-05", img: "https://m.media-amazon.com/images/I/81BPwtrKQ9L._SY695_.jpg" },
+    { id: 3, name: "Smatwatch", category: "Electronics", price: 199, date: "2025-08-02", img: "https://images.snapmint.com/product_assets/images/000/930/189/large/open-uri20240110-13546-11ybzmo?1704890153" },
+    { id: 4, name: "Wallet", category: "Fashion", price: 25, date: "2025-07-28", img: "https://assets.belfordengland.com/wp-content/uploads/2024/11/cambridge-mens-original-leather-wallet-luxury-brown-cherry-blend-1.jpg" },
+    { id: 5, name: "Coffee Maker", category: "Home Appliances", price: 120, date: "2025-08-07", img: "https://www.domesticappliances.philips.co.in/cdn/shop/files/NEWEP3221_40_1_e6bc274b-c634-49e0-b978-14aff3e720b8.png" },
+    { id: 6, name: "Iphone", category: "Electronics", price: 1658, date: "2025-08-07", img: "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-deserttitanium?wid=5120&hei=2880&fmt=webp&qlt=90&.v=eUdsd0dIb3VUOXdtWkY0VFUwVE8vbEdkZHNlSjBQRklnaFB2d3I5MW94NW9lRVVkRmJ5ZE03VysydEdnMXpSNEY3eHJKR1hDaEJCS2hmc2czazlldHlSTUMybCtXNXZpclhWeFpYZUcvRk9MMGVHUi8weFBYOEFFYUZVbWVJS0xUeEZnNlNyc3llcmZiYmQ5TGppeHJ3&traceId=1" },
+    { id: 7, name: "MacBook Air", category: "Electronics", price: 2402, date: "2025-08-07", img: "https://www.insight.com/content/dam/insight-web/en_US/store/apple/apple-macbook-air-15in-m4.png" },
+    { id: 8, name: "Face Wash", category: "Beauty Product", price: 8.6, date: "2025-08-07", img: "https://pixies.in/media/catalog/product/cache/01d214ee7df20686d0c8eac381e3c3ac/0/2/02-garnier-men-clear-face-wash.jpg" },
+  ];
+
+  // ===== DOM ELEMENTS =====
+  const searchInput = document.getElementById('search');
+  const categorySelect = document.getElementById('category');
+  const minPriceInput = document.getElementById('min-price');
+  const maxPriceInput = document.getElementById('max-price');
+  const minPriceLabel = document.getElementById('min-price-label');
+  const maxPriceLabel = document.getElementById('max-price-label');
+  const sortSelect = document.getElementById('sort');
+  const productList = document.getElementById('product-list');
+
+  // ===== FUNCTION TO RENDER PRODUCTS =====
+  function renderProducts(products) {
+    productList.innerHTML = '';
+    if (products.length === 0) {
+      productList.innerHTML = '<p>No products found.</p>';
+      return;
+    }
+    products.forEach(product => {
+      productList.innerHTML += `
+        <div class="product-card">
+          <img src="${product.img}" alt="${product.name}">
+          <div class="product-info">
+            <h2>${product.name}</h2>
+            <p>Category: ${product.category}</p>
+            <p class="price">$${product.price}</p>
+            <a href="#" class="btn">Add to Cart</a>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  // === FUNCTION TO FILTER PRODUCTS ===
+  function filterProducts() {
+    let filtered = productsData.filter(product =>
+      product.name.toLowerCase().includes(searchInput.value.toLowerCase())
+    );
+
+    // Category Filter
+    if (categorySelect.value !== "All") {
+      filtered = filtered.filter(p => p.category === categorySelect.value);
+    }
+
+    // Price Range Filter
+    filtered = filtered.filter(p => p.price >= minPriceInput.value && p.price <= maxPriceInput.value);
+
+    // Sorting
+    if (sortSelect.value === "low-high") {
+      filtered.sort((a, b) => a.price - b.price);
+    } else if (sortSelect.value === "high-low") {
+      filtered.sort((a, b) => b.price - a.price);
+    } else if (sortSelect.value === "newest") {
+      filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    renderProducts(filtered);
+  }
+
+  // === EVENT LISTENERS ===
+  searchInput.addEventListener('input', filterProducts);
+  categorySelect.addEventListener('change', filterProducts);
+  minPriceInput.addEventListener('input', () => {
+    minPriceLabel.textContent = minPriceInput.value;
+    filterProducts();
+  });
+  maxPriceInput.addEventListener('input', () => {
+    maxPriceLabel.textContent = maxPriceInput.value;
+    filterProducts();
+  });
+  sortSelect.addEventListener('change', filterProducts);
+
+  // === INITIAL RENDER ===
+  renderProducts(productsData);
+</script>
+
+</body>
+</html>
